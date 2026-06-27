@@ -1,0 +1,949 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Surya's Fresh Fruits</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    /* ===== BASE ===== */
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background-color: #b2c2a1;
+      background-image: url('bg2.png');
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      background-attachment: fixed;
+      color: #222;
+      min-height: 100vh;
+    }
+
+    /* ===== OVERLAY ===== */
+    .overlay {
+      background-color: rgba(0, 0, 0, 0.35);
+      min-height: 100vh;
+      padding-bottom: 40px;
+    }
+
+    /* ===== NAVBAR ===== */
+    .navbar {
+      background-color: #9dae8c !important;
+    }
+    .navbar .nav-link,
+    .navbar .navbar-brand {
+      color: #ffffff !important;
+      cursor: pointer;
+    }
+    .navbar .nav-link:hover {
+      color: #ffd700 !important;
+    }
+
+    /* ===== SECTIONS ===== */
+    section {
+      display: none;
+      margin-top: 24px;
+    }
+
+    /* ===== PRODUCT CARDS ===== */
+    .fruit-card {
+      width: 210px;
+      margin: 10px 20px;
+      flex-shrink: 0;
+    }
+    .fruit-card img {
+      height: 140px;
+      object-fit: cover;
+    }
+    .fruit-card .card-text {
+      font-size: 0.82rem;
+      min-height: 48px;
+    }
+
+    /* ===== CART ===== */
+    #cart-section {
+      background: rgba(255,255,255,0.07);
+      border-radius: 12px;
+      padding: 20px;
+      margin-top: 32px;
+    }
+
+    /* ===== AUTH FORMS ===== */
+    .auth-card {
+      max-width: 440px;
+      margin: 40px auto;
+    }
+
+    /* ===== ORDERS ===== */
+    .order-badge {
+      font-size: 0.75rem;
+      background: #9dae8c;
+      color: #fff;
+      border-radius: 6px;
+      padding: 2px 8px;
+    }
+
+    /* ===== TOAST ===== */
+    #toast-container {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 9999;
+    }
+    .toast-msg {
+      background: #333;
+      color: #fff;
+      padding: 12px 20px;
+      border-radius: 8px;
+      margin-top: 8px;
+      font-size: 0.9rem;
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+    .toast-msg.show { opacity: 1; }
+
+    /* ===== SEARCH HIGHLIGHT ===== */
+    .card-hidden { display: none !important; }
+
+    /* ===== PASSWORD STRENGTH ===== */
+    #pwd-strength {
+      font-size: 0.78rem;
+      margin-top: 4px;
+    }
+  </style>
+</head>
+<body>
+<div class="overlay">
+
+<!-- ===== NAVBAR ===== -->
+<nav class="navbar navbar-expand-lg sticky-top">
+  <div class="container-xl">
+    <a href="#" class="navbar-brand fw-bold fs-4" id="brand-link">🍎 Surya Fruits</a>
+
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navLinks"
+      aria-controls="navLinks" aria-expanded="false" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div id="navLinks" class="collapse navbar-collapse justify-content-end">
+      <form class="d-flex me-3" id="search-form">
+        <input id="search-bar" class="form-control" type="search" placeholder="Search fruits…" aria-label="Search" autocomplete="off">
+      </form>
+
+      <!-- Logged-out links -->
+      <ul class="navbar-nav" id="auth-links">
+        <li class="nav-item"><a class="nav-link" data-section="signup">Sign Up</a></li>
+        <li class="nav-item"><a class="nav-link" data-section="login">Login</a></li>
+        <li class="nav-item"><a class="nav-link" data-section="about">About</a></li>
+      </ul>
+
+      <!-- Logged-in links -->
+      <ul class="navbar-nav d-none" id="user-info">
+        <li class="nav-item">
+          <span class="nav-link fw-bold" id="welcome-user"></span>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" data-section="orders" id="my-orders-link">My Orders</a>
+        </li>
+        <li class="nav-item">
+          <button class="btn btn-sm btn-danger ms-2" id="logout-btn">Logout</button>
+        </li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- ===== PRODUCTS SECTION ===== -->
+<section id="products" style="display:block;">
+  <div class="container-fluid px-4">
+
+    <!-- Product Grid -->
+    <div class="d-flex flex-wrap justify-content-center" id="product-grid">
+
+      <!-- APPLE -->
+      <div class="fruit-card card">
+        <img src="download.jpeg" class="card-img-top" alt="Apple">
+        <div class="card-body">
+          <h5 class="card-title text-center">APPLE</h5>
+          <p class="card-text">An apple a day keeps the doctor away — crisp, sweet and full of fibre.</p>
+          <p class="text-center fw-bold">₹100 / Kg</p>
+          <input type="number" class="form-control mb-2 qty" min="1" max="50" placeholder="Enter Kg">
+          <button class="btn btn-success w-100 buy-btn" data-fruit="Apple" data-price="100">🛒 Add to Cart</button>
+        </div>
+      </div>
+
+      <!-- ORANGE -->
+      <div class="fruit-card card">
+        <img src="OIP.jpeg" class="card-img-top" alt="Orange">
+        <div class="card-body">
+          <h5 class="card-title text-center">ORANGE</h5>
+          <p class="card-text">Packed with Vitamin C and a burst of tangy sweetness in every bite.</p>
+          <p class="text-center fw-bold">₹80 / Kg</p>
+          <input type="number" class="form-control mb-2 qty" min="1" max="50" placeholder="Enter Kg">
+          <button class="btn btn-success w-100 buy-btn" data-fruit="Orange" data-price="80">🛒 Add to Cart</button>
+        </div>
+      </div>
+
+      <!-- POMEGRANATE -->
+      <div class="fruit-card card">
+        <img src="p.jpeg" class="card-img-top" alt="Pomegranate">
+        <div class="card-body">
+          <h5 class="card-title text-center">POMEGRANATE</h5>
+          <p class="card-text">Rich in antioxidants and ruby-red jewel-like seeds — a superfood delight.</p>
+          <p class="text-center fw-bold">₹150 / Kg</p>
+          <input type="number" class="form-control mb-2 qty" min="1" max="50" placeholder="Enter Kg">
+          <button class="btn btn-success w-100 buy-btn" data-fruit="Pomegranate" data-price="150">🛒 Add to Cart</button>
+        </div>
+      </div>
+
+      <!-- GUAVA -->
+      <div class="fruit-card card">
+        <img src="g.jpeg" class="card-img-top" alt="Guava">
+        <div class="card-body">
+          <h5 class="card-title text-center">GUAVA</h5>
+          <p class="card-text">Guava doesn't shout for attention — it quietly delivers incredible nutrition.</p>
+          <p class="text-center fw-bold">₹110 / Kg</p>
+          <input type="number" class="form-control mb-2 qty" min="1" max="50" placeholder="Enter Kg">
+          <button class="btn btn-success w-100 buy-btn" data-fruit="Guava" data-price="110">🛒 Add to Cart</button>
+        </div>
+      </div>
+
+      <!-- BANANA -->
+      <div class="fruit-card card">
+        <img src="b.jpg" class="card-img-top" alt="Banana">
+        <div class="card-body">
+          <h5 class="card-title text-center">BANANA</h5>
+          <p class="card-text">The perfect energy snack — high in potassium and naturally sweet.</p>
+          <p class="text-center fw-bold">₹90 / Kg</p>
+          <input type="number" class="form-control mb-2 qty" min="1" max="50" placeholder="Enter Kg">
+          <button class="btn btn-success w-100 buy-btn" data-fruit="Banana" data-price="90">🛒 Add to Cart</button>
+        </div>
+      </div>
+
+      <!-- GRAPES -->
+      <div class="fruit-card card">
+        <img src="gr.jpg" class="card-img-top" alt="Grapes">
+        <div class="card-body">
+          <h5 class="card-title text-center">GRAPES</h5>
+          <p class="card-text">Juicy clusters of sweetness — great for snacking, juicing or just munching.</p>
+          <p class="text-center fw-bold">₹100 / Kg</p>
+          <input type="number" class="form-control mb-2 qty" min="1" max="50" placeholder="Enter Kg">
+          <button class="btn btn-success w-100 buy-btn" data-fruit="Grapes" data-price="100">🛒 Add to Cart</button>
+        </div>
+      </div>
+
+      <!-- MANGO -->
+      <div class="fruit-card card">
+        <img src="m.jpg" class="card-img-top" alt="Mango">
+        <div class="card-body">
+          <h5 class="card-title text-center">MANGO</h5>
+          <p class="card-text">The king of fruits — tropical, luscious and bursting with flavour.</p>
+          <p class="text-center fw-bold">₹50 / Kg</p>
+          <input type="number" class="form-control mb-2 qty" min="1" max="50" placeholder="Enter Kg">
+          <button class="btn btn-success w-100 buy-btn" data-fruit="Mango" data-price="50">🛒 Add to Cart</button>
+        </div>
+      </div>
+
+      <!-- STRAWBERRY -->
+      <div class="fruit-card card">
+        <img src="s.jpg" class="card-img-top" alt="Strawberry">
+        <div class="card-body">
+          <h5 class="card-title text-center">STRAWBERRY</h5>
+          <p class="card-text">Bright red and irresistibly fragrant — a summer favourite full of Vitamin C.</p>
+          <p class="text-center fw-bold">₹200 / Kg</p>
+          <input type="number" class="form-control mb-2 qty" min="1" max="50" placeholder="Enter Kg">
+          <button class="btn btn-success w-100 buy-btn" data-fruit="Strawberry" data-price="200">🛒 Add to Cart</button>
+        </div>
+      </div>
+
+      <!-- PINEAPPLE -->
+      <div class="fruit-card card">
+        <img src="PI.jpg" class="card-img-top" alt="Pineapple">
+        <div class="card-body">
+          <h5 class="card-title text-center">PINEAPPLE</h5>
+          <p class="card-text">Tangy and tropical — excellent fresh, grilled or blended into smoothies.</p>
+          <p class="text-center fw-bold">₹100 / Kg</p>
+          <input type="number" class="form-control mb-2 qty" min="1" max="50" placeholder="Enter Kg">
+          <button class="btn btn-success w-100 buy-btn" data-fruit="Pineapple" data-price="100">🛒 Add to Cart</button>
+        </div>
+      </div>
+
+      <!-- PLUM -->
+      <div class="fruit-card card">
+        <img src="pl.jpg" class="card-img-top" alt="Plum">
+        <div class="card-body">
+          <h5 class="card-title text-center">PLUM</h5>
+          <p class="card-text">Deep purple skin with a sweet-tart flesh — rich in vitamins A and C.</p>
+          <p class="text-center fw-bold">₹150 / Kg</p>
+          <input type="number" class="form-control mb-2 qty" min="1" max="50" placeholder="Enter Kg">
+          <button class="btn btn-success w-100 buy-btn" data-fruit="Plum" data-price="150">🛒 Add to Cart</button>
+        </div>
+      </div>
+
+      <!-- CHERRY -->
+      <div class="fruit-card card">
+        <img src="cv.jpg" class="card-img-top" alt="Cherry">
+        <div class="card-body">
+          <h5 class="card-title text-center">CHERRY</h5>
+          <p class="card-text">Small but mighty — cherries are packed with antioxidants and sweet flavour.</p>
+          <p class="text-center fw-bold">₹120 / Kg</p>
+          <input type="number" class="form-control mb-2 qty" min="1" max="50" placeholder="Enter Kg">
+          <button class="btn btn-success w-100 buy-btn" data-fruit="Cherry" data-price="120">🛒 Add to Cart</button>
+        </div>
+      </div>
+
+      <!-- KIWI (fixed spelling) -->
+      <div class="fruit-card card">
+        <img src="ki.jpg" class="card-img-top" alt="Kiwi">
+        <div class="card-body">
+          <h5 class="card-title text-center">KIWI</h5>
+          <p class="card-text">Vibrant green flesh with a tangy-sweet taste — loaded with Vitamin K and C.</p>
+          <p class="text-center fw-bold">₹200 / Kg</p>
+          <input type="number" class="form-control mb-2 qty" min="1" max="50" placeholder="Enter Kg">
+          <button class="btn btn-success w-100 buy-btn" data-fruit="Kiwi" data-price="200">🛒 Add to Cart</button>
+        </div>
+      </div>
+
+    </div><!-- /product-grid -->
+
+    <!-- No results message -->
+    <div id="no-results" class="text-center text-white mt-4 d-none">
+      <p>🔍 No fruits match your search.</p>
+    </div>
+
+    <!-- ===== CART ===== -->
+    <div id="cart-section" class="container mt-5">
+      <h4 class="text-white fw-bold mb-3">🛒 Your Cart
+        <span class="badge bg-danger ms-2" id="cart-count" style="display:none;">0</span>
+      </h4>
+      <ul id="cart-list" class="list-group mb-3">
+        <li class="list-group-item text-center text-muted">Your cart is empty</li>
+      </ul>
+      <h5 class="text-end text-white">Total: ₹<span id="cart-total">0</span></h5>
+      <div class="d-flex justify-content-end mt-3 gap-2">
+        <button id="clear-cart-btn" class="btn btn-outline-light btn-sm d-none">Clear Cart</button>
+        <button id="place-order-btn" class="btn btn-warning fw-bold">Place Order</button>
+      </div>
+    </div>
+
+    <!-- ===== ORDER FORM ===== -->
+    <div class="container mt-4" id="order-form" style="display:none;">
+      <div class="card p-4">
+        <h4>📦 Complete Your Order</h4>
+        <div class="mb-3">
+          <label for="phone" class="form-label">Phone Number</label>
+          <input type="tel" class="form-control" id="phone" required
+            pattern="[6-9][0-9]{9}" maxlength="10" placeholder="e.g. 9876543210">
+          <div class="form-text text-muted">10-digit Indian mobile number</div>
+        </div>
+        <div class="mb-3">
+          <label for="address" class="form-label">Delivery Address</label>
+          <textarea class="form-control" id="address" rows="3" required placeholder="House no., Street, City, PIN"></textarea>
+        </div>
+        <div class="d-flex gap-2">
+          <button id="submit-order-btn" class="btn btn-primary">Confirm Order</button>
+          <button id="cancel-order-btn" class="btn btn-outline-secondary">Cancel</button>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /container-fluid -->
+</section>
+
+<!-- ===== SIGNUP SECTION ===== -->
+<section id="signup" class="container">
+  <div class="card p-4 auth-card shadow">
+    <h3 class="mb-3">📝 Create Account</h3>
+    <div id="signup-error" class="alert alert-danger d-none" role="alert"></div>
+    <div id="signup-success" class="alert alert-success d-none" role="alert"></div>
+    <input id="signup-name" type="text" class="form-control mb-2" placeholder="Full Name" required minlength="2">
+    <input id="signup-email" type="email" class="form-control mb-2" placeholder="Email Address" required>
+    <input id="signup-password" type="password" class="form-control mb-2" id="signup-password" placeholder="Password (min 6 chars)" required minlength="6">
+    <div id="pwd-strength"></div>
+    <button id="signup-btn" class="btn btn-success mt-2 w-100">Register</button>
+    <p class="mt-3 text-center text-muted small">Already have an account?
+      <a href="#" class="nav-link-inline" data-section="login">Login here</a>
+    </p>
+  </div>
+</section>
+
+<!-- ===== LOGIN SECTION ===== -->
+<section id="login" class="container">
+  <div class="card p-4 auth-card shadow">
+    <h3 class="mb-3">🔐 Login</h3>
+    <div id="login-error" class="alert alert-danger d-none" role="alert"></div>
+    <input id="login-email" type="email" class="form-control mb-2" placeholder="Email Address" required>
+    <input id="login-password" type="password" class="form-control mb-2" placeholder="Password" required>
+    <button id="login-btn" class="btn btn-primary w-100 mt-2">Login</button>
+    <p class="mt-3 text-center text-muted small">No account yet?
+      <a href="#" class="nav-link-inline" data-section="signup">Sign up here</a>
+    </p>
+  </div>
+</section>
+
+<!-- ===== ABOUT SECTION ===== -->
+<section id="about" class="container">
+  <div class="card p-4 shadow" style="max-width:680px; margin: 40px auto;">
+    <h3>🍃 About Our Shop</h3>
+    <p>
+      Welcome to <strong>Surya's Fresh Fruits</strong> – where health meets taste!
+      We source farm-fresh apples, oranges, guavas, and pomegranates directly from local farmers.
+    </p>
+    <p>
+      Our mission is to bring you <strong>organic, affordable, and delicious fruits</strong> with doorstep delivery.
+      We believe that eating healthy shouldn't be complicated, so we've made it simple —
+      <strong>pick, click, and enjoy</strong>. 🍎🍊🍈
+    </p>
+    <hr>
+    <p class="mb-0 text-muted small">📍 Serving Chennai and surrounding areas | ⏱ Delivery within 2–4 hours</p>
+  </div>
+</section>
+
+<!-- ===== ORDERS SECTION ===== -->
+<section id="orders" class="container">
+  <div class="card p-4 shadow" style="max-width: 700px; margin: 40px auto;">
+    <h3 class="mb-4">📋 My Orders</h3>
+    <ul id="orders-list" class="list-group">
+      <li class="list-group-item text-center text-muted">Loading…</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ===== ORDER SUCCESS MODAL ===== -->
+<div class="modal fade" id="orderModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content p-3">
+      <div class="modal-header border-0">
+        <h5 class="modal-title fw-bold">🎉 Order Placed!</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body" id="order-summary"></div>
+      <div class="modal-footer border-0">
+        <button class="btn btn-success" data-bs-dismiss="modal">Continue Shopping</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== TOAST CONTAINER ===== -->
+<div id="toast-container"></div>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+/* =====================================================================
+   UTILITIES
+===================================================================== */
+const API = "http://localhost:3001/api";
+
+// Token stored in memory (survives page use, cleared on tab close)
+// Also persisted to sessionStorage so F5 refresh keeps you logged in
+let authToken = sessionStorage.getItem("fruit_token") || null;
+
+function apiFetch(url, options = {}) {
+  // Automatically attach the Bearer token to every request
+  const headers = { "Content-Type": "application/json", ...(options.headers || {}) };
+  if (authToken) headers["Authorization"] = "Bearer " + authToken;
+  return fetch(url, { ...options, headers });
+}
+
+function showToast(msg, type = "dark") {
+  const container = document.getElementById("toast-container");
+  const div = document.createElement("div");
+  div.className = `toast-msg bg-${type}`;
+  div.textContent = msg;
+  container.appendChild(div);
+  requestAnimationFrame(() => div.classList.add("show"));
+  setTimeout(() => {
+    div.classList.remove("show");
+    setTimeout(() => div.remove(), 400);
+  }, 3000);
+}
+
+function switchSection(id) {
+  document.querySelectorAll("section").forEach(sec => sec.style.display = "none");
+  const target = document.getElementById(id);
+  if (target) {
+    target.style.display = "block";
+    target.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+  if (id === "orders") loadOrders();
+}
+
+/* =====================================================================
+   NAV LINKS (single registration)
+===================================================================== */
+document.querySelectorAll("[data-section]").forEach(el => {
+  el.addEventListener("click", (e) => {
+    e.preventDefault();
+    switchSection(el.dataset.section);
+  });
+});
+
+document.getElementById("brand-link").addEventListener("click", (e) => {
+  e.preventDefault();
+  switchSection("products");
+});
+
+/* =====================================================================
+   AUTH STATE
+===================================================================== */
+let currentUser = null;
+
+function showUser(user) {
+  currentUser = user;
+  document.getElementById("auth-links").classList.add("d-none");
+  document.getElementById("user-info").classList.remove("d-none");
+  document.getElementById("welcome-user").textContent = "Hi, " + user.name;
+}
+
+function hideUser() {
+  currentUser = null;
+  authToken = null;
+  sessionStorage.removeItem("fruit_token");
+  sessionStorage.removeItem("fruit_user");
+  document.getElementById("auth-links").classList.remove("d-none");
+  document.getElementById("user-info").classList.add("d-none");
+  document.getElementById("welcome-user").textContent = "";
+}
+
+// Restore session on page load/refresh
+(function restoreSession() {
+  const savedToken = sessionStorage.getItem("fruit_token");
+  const savedUser  = sessionStorage.getItem("fruit_user");
+  if (savedToken && savedUser) {
+    authToken = savedToken;
+    showUser(JSON.parse(savedUser));
+  }
+})();
+
+/* =====================================================================
+   SIGNUP
+===================================================================== */
+const signupPwdInput = document.getElementById("signup-password");
+const pwdStrengthEl  = document.getElementById("pwd-strength");
+
+if (signupPwdInput) {
+  signupPwdInput.addEventListener("input", () => {
+    const val = signupPwdInput.value;
+    let strength = "", color = "";
+    if (val.length === 0) { pwdStrengthEl.textContent = ""; return; }
+    if (val.length < 6)        { strength = "Too short";  color = "red"; }
+    else if (val.length < 10)  { strength = "Moderate";   color = "orange"; }
+    else                       { strength = "Strong ✓";   color = "green"; }
+    pwdStrengthEl.textContent = "Strength: " + strength;
+    pwdStrengthEl.style.color = color;
+  });
+}
+
+document.getElementById("signup-btn").addEventListener("click", async () => {
+  const errEl  = document.getElementById("signup-error");
+  const succEl = document.getElementById("signup-success");
+  errEl.classList.add("d-none");
+  succEl.classList.add("d-none");
+
+  const name     = document.getElementById("signup-name").value.trim();
+  const email    = document.getElementById("signup-email").value.trim();
+  const password = document.getElementById("signup-password").value;
+
+  if (!name || !email || !password) {
+    errEl.textContent = "All fields are required.";
+    errEl.classList.remove("d-none");
+    return;
+  }
+  if (password.length < 6) {
+    errEl.textContent = "Password must be at least 6 characters.";
+    errEl.classList.remove("d-none");
+    return;
+  }
+
+  try {
+    const res  = await apiFetch(API + "/register", {
+      method: "POST",
+      body: JSON.stringify({ name, email, password })
+    });
+    const data = await res.json();
+
+    if (res.ok) {
+      succEl.textContent = data.message + " Redirecting to login…";
+      succEl.classList.remove("d-none");
+      setTimeout(() => switchSection("login"), 1500);
+    } else {
+      errEl.textContent = data.message || "Registration failed.";
+      errEl.classList.remove("d-none");
+    }
+  } catch {
+    errEl.textContent = "Cannot connect to server. Is it running?";
+    errEl.classList.remove("d-none");
+  }
+});
+
+/* =====================================================================
+   LOGIN
+===================================================================== */
+document.getElementById("login-btn").addEventListener("click", async () => {
+  const errEl = document.getElementById("login-error");
+  errEl.classList.add("d-none");
+
+  const email    = document.getElementById("login-email").value.trim();
+  const password = document.getElementById("login-password").value;
+
+  if (!email || !password) {
+    errEl.textContent = "Please enter email and password.";
+    errEl.classList.remove("d-none");
+    return;
+  }
+
+  try {
+    const res  = await apiFetch(API + "/login", {
+      method: "POST",
+      body: JSON.stringify({ email, password })
+    });
+    const data = await res.json();
+
+    if (res.ok) {
+      // Save token + user for this browser session
+      authToken = data.token;
+      sessionStorage.setItem("fruit_token", data.token);
+      sessionStorage.setItem("fruit_user",  JSON.stringify(data.user));
+      showUser(data.user);
+      showToast("Welcome back, " + data.user.name + "! 🍎", "success");
+      switchSection("products");
+    } else {
+      errEl.textContent = data.message || "Invalid credentials.";
+      errEl.classList.remove("d-none");
+    }
+  } catch {
+    errEl.textContent = "Cannot connect to server. Is it running?";
+    errEl.classList.remove("d-none");
+  }
+});
+
+/* =====================================================================
+   LOGOUT
+===================================================================== */
+document.getElementById("logout-btn").addEventListener("click", async () => {
+  try {
+    await apiFetch(API + "/logout", { method: "POST" });
+  } catch { /* server might be down; still clear UI */ }
+  hideUser();
+  cart = [];
+  updateCart();
+  showToast("Logged out successfully.");
+  switchSection("login");
+});
+
+/* =====================================================================
+   CART
+===================================================================== */
+let cart = [];
+
+const cartList      = document.getElementById("cart-list");
+const cartTotal     = document.getElementById("cart-total");
+const cartCount     = document.getElementById("cart-count");
+const clearCartBtn  = document.getElementById("clear-cart-btn");
+const placeOrderBtn = document.getElementById("place-order-btn");
+const orderForm     = document.getElementById("order-form");
+const orderModal    = new bootstrap.Modal(document.getElementById("orderModal"));
+
+/* Add to cart */
+document.querySelectorAll(".buy-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    const fruit = btn.dataset.fruit;
+    const price = parseInt(btn.dataset.price);
+    const qtyInput = btn.previousElementSibling;
+    const qty = parseInt(qtyInput.value);
+
+    if (!qty || qty < 1) {
+      showToast("Please enter a valid quantity (Kg).", "warning");
+      qtyInput.focus();
+      return;
+    }
+
+    const existing = cart.find(item => item.fruit === fruit);
+    if (existing) {
+      existing.qty += qty;
+    } else {
+      cart.push({ fruit, price, qty });
+    }
+
+    btn.textContent = "✓ Added";
+    btn.disabled = true;
+    qtyInput.value = "";
+
+    updateCart();
+    showToast(fruit + " added to cart 🛒", "success");
+  });
+});
+
+function updateCart() {
+  cartList.innerHTML = "";
+  let total = 0;
+
+  if (cart.length === 0) {
+    cartList.innerHTML = `<li class="list-group-item text-center text-muted">Your cart is empty</li>`;
+    cartCount.style.display = "none";
+    clearCartBtn.classList.add("d-none");
+  } else {
+    cart.forEach(item => {
+      const cost = item.price * item.qty;
+      total += cost;
+      const li = document.createElement("li");
+      li.className = "list-group-item d-flex justify-content-between align-items-center";
+      li.innerHTML = `
+        <span>${item.fruit} – ${item.qty} Kg @ ₹${item.price}/Kg</span>
+        <div class="d-flex align-items-center gap-1">
+          <button class="btn btn-sm btn-outline-secondary decrease" data-fruit="${item.fruit}">−</button>
+          <span class="px-1 fw-bold">${item.qty}</span>
+          <button class="btn btn-sm btn-outline-secondary increase" data-fruit="${item.fruit}">+</button>
+          <button class="btn btn-sm btn-outline-danger remove" data-fruit="${item.fruit}">🗑</button>
+          <span class="badge bg-primary ms-2">₹${cost}</span>
+        </div>`;
+      cartList.appendChild(li);
+    });
+
+    cartCount.textContent = cart.length;
+    cartCount.style.display = "";
+    clearCartBtn.classList.remove("d-none");
+  }
+
+  cartTotal.textContent = total;
+}
+
+/* Cart quantity controls (delegated) */
+cartList.addEventListener("click", (e) => {
+  const fruit = e.target.dataset.fruit;
+  if (!fruit) return;
+  const item = cart.find(i => i.fruit === fruit);
+
+  if (e.target.classList.contains("increase")) {
+    item.qty++;
+    updateCart();
+  } else if (e.target.classList.contains("decrease")) {
+    if (item.qty > 1) { item.qty--; }
+    else { cart = cart.filter(i => i.fruit !== fruit); reEnableBtn(fruit); }
+    updateCart();
+  } else if (e.target.classList.contains("remove")) {
+    cart = cart.filter(i => i.fruit !== fruit);
+    reEnableBtn(fruit);
+    updateCart();
+  }
+});
+
+function reEnableBtn(fruit) {
+  document.querySelectorAll(".buy-btn").forEach(btn => {
+    if (btn.dataset.fruit === fruit) {
+      btn.disabled = false;
+      btn.textContent = "🛒 Add to Cart";
+    }
+  });
+}
+
+/* Clear cart */
+clearCartBtn.addEventListener("click", () => {
+  cart = [];
+  document.querySelectorAll(".buy-btn").forEach(btn => {
+    btn.disabled = false;
+    btn.textContent = "🛒 Add to Cart";
+  });
+  orderForm.style.display = "none";
+  updateCart();
+});
+
+/* Place Order button */
+placeOrderBtn.addEventListener("click", () => {
+  if (cart.length === 0) {
+    showToast("Add some fruits to your cart first!", "warning");
+    return;
+  }
+  if (!currentUser) {
+    showToast("Please login to place an order.", "danger");
+    switchSection("login");
+    return;
+  }
+  orderForm.style.display = "block";
+  orderForm.scrollIntoView({ behavior: "smooth" });
+});
+
+/* Cancel order form */
+document.getElementById("cancel-order-btn").addEventListener("click", () => {
+  orderForm.style.display = "none";
+});
+
+/* Submit Order */
+document.getElementById("submit-order-btn").addEventListener("click", async () => {
+  const phone   = document.getElementById("phone").value.trim();
+  const address = document.getElementById("address").value.trim();
+
+  if (!phone || !/^[6-9][0-9]{9}$/.test(phone)) {
+    showToast("Please enter a valid 10-digit mobile number.", "danger");
+    return;
+  }
+  if (!address || address.length < 10) {
+    showToast("Please enter a complete delivery address.", "danger");
+    return;
+  }
+
+  const total = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+
+  try {
+    const res  = await apiFetch(API + "/order", {
+      method: "POST",
+      body: JSON.stringify({ items: cart, phone, address })
+    });
+    const data = await res.json();
+
+    if (!res.ok) {
+      showToast(data.message || "Order failed.", "danger");
+      if (res.status === 401) switchSection("login");
+      return;
+    }
+
+    /* Show success modal */
+    document.getElementById("order-summary").innerHTML = `
+      <p><strong>Items:</strong> ${cart.map(i => i.fruit + " (" + i.qty + " Kg)").join(", ")}</p>
+      <p><strong>Total:</strong> ₹${total}</p>
+      <p><strong>Phone:</strong> ${phone}</p>
+      <p><strong>Address:</strong> ${address}</p>
+      <p class="text-success fw-bold">✅ Your order has been confirmed!</p>`;
+    orderModal.show();
+
+    /* Reset */
+    cart = [];
+    updateCart();
+    document.getElementById("phone").value = "";
+    document.getElementById("address").value = "";
+    orderForm.style.display = "none";
+    document.querySelectorAll(".buy-btn").forEach(btn => {
+      btn.disabled = false;
+      btn.textContent = "🛒 Add to Cart";
+    });
+
+  } catch {
+    showToast("Cannot reach server. Please try again.", "danger");
+  }
+});
+
+/* =====================================================================
+   MY ORDERS
+===================================================================== */
+async function loadOrders() {
+  const list = document.getElementById("orders-list");
+  list.innerHTML = `<li class="list-group-item text-center text-muted">Loading…</li>`;
+
+  try {
+    const res = await apiFetch(API + "/orders");
+
+    if (res.status === 401) {
+      list.innerHTML = `<li class="list-group-item text-center text-muted">Please login to view your orders.</li>`;
+      return;
+    }
+
+    const orders = await res.json();
+
+    if (!orders.length) {
+      list.innerHTML = `<li class="list-group-item text-center text-muted">No orders yet — go shop! 🍎</li>`;
+      return;
+    }
+
+    list.innerHTML = "";
+    orders.forEach((o, idx) => {
+      const items = JSON.parse(o.items).map(i => `${i.fruit} (${i.qty} Kg)`).join(", ");
+      const total = JSON.parse(o.items).reduce((s, i) => s + i.price * i.qty, 0);
+      list.innerHTML += `
+        <li class="list-group-item">
+          <div class="d-flex justify-content-between align-items-center">
+            <span class="fw-bold">Order #${orders.length - idx}</span>
+            <span class="order-badge">₹${total}</span>
+          </div>
+          <div class="small mt-1">
+            <b>Items:</b> ${items}<br>
+            <b>Phone:</b> ${o.phone}<br>
+            <b>Address:</b> ${o.address}<br>
+            <b>Date:</b> ${new Date(o.created_at).toLocaleString("en-IN")}
+          </div>
+        </li>`;
+    });
+  } catch {
+    list.innerHTML = `<li class="list-group-item text-center text-danger">Failed to load orders.</li>`;
+  }
+}
+
+/* =====================================================================
+   SEARCH
+===================================================================== */
+document.getElementById("search-bar").addEventListener("input", function () {
+  const query   = this.value.toLowerCase().trim();
+  const cards   = document.querySelectorAll(".fruit-card");
+  const noRes   = document.getElementById("no-results");
+  let visible   = 0;
+
+  cards.forEach(card => {
+    const name = card.querySelector(".card-title").textContent.toLowerCase();
+    if (!query || name.includes(query)) {
+      card.classList.remove("card-hidden");
+      visible++;
+    } else {
+      card.classList.add("card-hidden");
+    }
+  });
+
+  noRes.classList.toggle("d-none", visible > 0);
+});
+
+/* Prevent search form default submit */
+document.getElementById("search-form").addEventListener("submit", e => e.preventDefault());
+
+/* =====================================================================
+   NEWSLETTER (footer)
+===================================================================== */
+document.getElementById("newsletter-form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const val = document.getElementById("newsletter-email").value.trim();
+  if (val) {
+    showToast("Thanks for subscribing! 🎉", "success");
+    document.getElementById("newsletter-email").value = "";
+  }
+});
+</script>
+
+<!-- ===== FOOTER ===== -->
+<footer style="background-color: #9dae8c; padding: 28px 20px; text-align: center; margin-top: 48px; color: #fff;">
+  <div class="row justify-content-center g-4" style="max-width: 900px; margin: auto;">
+    <div class="col-md-3">
+      <h6 class="fw-bold">Contact Us</h6>
+      <p class="small mb-1"><a href="mailto:surya@freshfruits.com" style="color:#fff;">surya@freshfruits.com</a></p>
+      <p class="small"><a href="tel:+911234567890" style="color:#fff;">+91 12345 67890</a></p>
+    </div>
+    <div class="col-md-3">
+      <h6 class="fw-bold">Quick Links</h6>
+      <p class="small">
+        <a href="#" data-section="about" style="color:#fff;">About Us</a> &nbsp;|&nbsp;
+        <a href="#" style="color:#fff;">Privacy Policy</a> &nbsp;|&nbsp;
+        <a href="#" style="color:#fff;">FAQs</a>
+      </p>
+    </div>
+    <div class="col-md-3">
+      <h6 class="fw-bold">Follow Us</h6>
+      <p class="small">
+        <a href="https://facebook.com" target="_blank" rel="noopener" style="color:#fff;">Facebook</a> &nbsp;|&nbsp;
+        <a href="https://instagram.com" target="_blank" rel="noopener" style="color:#fff;">Instagram</a>
+      </p>
+    </div>
+    <div class="col-md-3">
+      <h6 class="fw-bold">Newsletter</h6>
+      <form id="newsletter-form" class="d-flex gap-1">
+        <input type="email" id="newsletter-email" class="form-control form-control-sm" placeholder="Your email">
+        <button type="submit" class="btn btn-sm btn-light">Go</button>
+      </form>
+    </div>
+  </div>
+  <hr style="border-color: rgba(255,255,255,0.3); margin: 16px auto; max-width: 600px;">
+  <p class="small mb-0">© 2024 Surya's Fresh Fruits. All rights reserved.</p>
+</footer>
+
+</div><!-- /overlay -->
+</body>
+</html>
